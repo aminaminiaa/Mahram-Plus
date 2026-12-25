@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محرم + | حسابداری شخصی</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+
+<style>
+:root {
+    --primary: #1769aa;
+    --primary-dark: #0e4f82;
+    --success: #198754;
+    --danger: #c62828;
+    --warning: #c27b00;
+    --bg: #f3f6f9;
+    --card: #ffffff;
+    --border: #dce3ea;
+    --text: #243447;
+    --muted: #6d7a88;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 14px;
+}
+
+header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+header small {
+    opacity: .8;
+}
+
+.toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+button,
+.btn {
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    background: var(--primary);
+    color: #fff;
+}
+
+button:hover,
+.btn:hover {
+    background: var(--primary-dark);
+}
+
+button.secondary {
+    background: #607d8b;
+}
+
+button.success {
+    background: var(--success);
+}
+
+button.danger {
+    background: var(--danger);
+}
+
+button.warning {
+    background: var(--warning);
+}
+
+button.light {
+    background: #eef3f7;
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+button.small {
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    border: 1px solid #cbd5df;
+    border-radius: 5px;
+    padding: 9px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+}
+
+textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #405365;
+}
+
+.container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 18px;
+}
+
+.tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.tab-btn {
+    background: #e4ebf1;
+    color: #34495e;
+}
+
+.tab-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.03);
+}
+
+.card h2,
+.card h3 {
+    margin-top: 0;
+    color: var(--primary-dark);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.field {
+    margin-bottom: 10px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 16px;
+}
+
+.stat .title {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat .value {
+    font-size: 23px;
+    font-weight: bold;
+    margin-top: 8px;
+    color: var(--primary-dark);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th,
+td {
+    border-bottom: 1px solid #e6ebef;
+    padding: 9px;
+    text-align: right;
+    vertical-align: middle;
+}
+
+th {
+    background: #edf3f7;
+    color: #34495e;
+    white-space: nowrap;
+}
+
+tr:hover td {
+    background: #fafcfd;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: #e8eef3;
+    color: #455a64;
+}
+
+.badge.success {
+    background: #dff3e7;
+    color: #137333;
+}
+
+.badge.warning {
+    background: #fff0cf;
+    color: #8a5a00;
+}
+
+.badge.danger {
+    background: #fde1e1;
+    color: #a51d1d;
+}
+
+.invoice-items input,
+.payment-items input,
+.invoice-items select,
+.payment-items select {
+    min-width: 85px;
+    padding: 6px;
+    font-size: 12px;
+}
+
+.invoice-items td,
+.payment-items td {
+    padding: 4px;
+}
+
+.invoice-items table,
+.payment-items table {
+    min-width: 1100px;
+}
+
+.readonly {
+    background: #f0f3f5;
+}
+
+.notice {
+    background: #e8f2fb;
+    border-right: 4px solid var(--primary);
+    padding: 12px;
+    border-radius: 5px;
+    margin-bottom: 12px;
+}
+
+.status {
+    margin-top: 8px;
+    color: #dff3e7;
+    font-size: 12px;
+}
+
+.empty {
+    padding: 20px;
+    color: var(--muted);
+    text-align: center;
+}
+
+@media (max-width: 1000px) {
+    .grid,
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .grid,
+    .grid-2,
+    .grid-3,
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        align-items: flex-start;
+    }
+
+    .container {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>محرم +</h1>
+        <small>نرم‌افزار مدیریت حسابداری، خرید، فروش و اموال شخصی</small>
+        <div id="dbStatus" class="status">در حال آماده‌سازی پایگاه‌داده...</div>
+    </div>
+
+    <div class="toolbar">
+        <button onclick="newDatabase()">پایگاه‌داده جدید</button>
+        <button class="secondary" onclick="document.getElementById('dbFile').click()">باز کردن دیتابیس</button>
+        <button class="success" onclick="downloadDatabase()">ذخیره دیتابیس</button>
+        <input id="dbFile" type="file" accept=".sqlite,.db,.sqlite3" style="display:none">
+    </div>
+</header>
+
+<div class="container">
+
+    <nav class="tabs">
+        <button class="tab-btn active" data-tab="dashboard">داشبورد</button>
+        <button class="tab-btn" data-tab="contacts">مخاطبین</button>
+        <button class="tab-btn" data-tab="products">محصولات</button>
+        <button class="tab-btn" data-tab="warehouses">انبارها و موجودی</button>
+        <button class="tab-btn" data-tab="invoices">خرید و فروش</button>
+        <button class="tab-btn" data-tab="payments">پرداخت‌ها</button>
+        <button class="tab-btn" data-tab="checks">چک‌ها</button>
+        <button class="tab-btn" data-tab="assets">اموال شخصی</button>
+        <button class="tab-btn" data-tab="reports">گزارش‌ها</button>
+    </nav>
+
+    <!-- داشبورد -->
+    <section id="dashboard" class="page active">
+        <div id="dashboardStats" class="stats"></div>
+
+        <div class="card">
+            <h2>آخرین فاکتورها</h2>
+            <div id="recentInvoices"></div>
+        </div>
+
+        <div class="card">
+            <h2>راهنمای سریع</h2>
+            <div class="notice">
+                ابتدا مخاطب، محصول و انبار را ثبت کنید. البته هنگام ثبت خرید یا فروش،
+                اگر نام مخاطب یا محصول جدید باشد، برنامه آن را به‌صورت خودکار ایجاد می‌کند.
+            </div>
+            <ul>
+                <li>خریدها موجودی انبار را افزایش می‌دهند.</li>
+                <li>فروش‌ها موجودی انبار را کاهش می‌دهند.</li>
+                <li>هر فاکتور می‌تواند چند ردیف محصول و چند روش پرداخت داشته باشد.</li>
+                <li>فایل خروجی SQLite را در چند رایانه نیز می‌توانید استفاده کنید.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- مخاطبین -->
+    <section id="contacts" class="page">
+        <div class="card">
+            <h2>ثبت مخاطب</h2>
+            <form id="contactForm">
+                <div class="grid-3">
+                    <div class="field">
+                        <label>نام و نام خانوادگی / نام شرکت</label>
+                        <input id="contactName" required>
+                    </div>
+                    <div class="field">
+                        <label>شماره تماس</label>
+                        <input id="contactPhone">
+                    </div>
+                    <div class="field">
+                        <label>نقش مخاطب</label>
+                        <input id="contactRoles" placeholder="فروشنده، خریدار، کارگر، راننده">
+                    </div>
+                    <div class="field full">
+                        <label>نشانی</label>
+                        <input id="contactAddress">
+                    </div>
+                    <div class="field full">
+                        <label>توضیحات</label>
+                        <textarea id="contactNotes"></textarea>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="success">ذخیره مخاطب</button>
+                    <button type="button" class="light" onclick="resetContactForm()">پاک کردن فرم</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>فهرست مخاطبین</h2>
+            <div class="field">
+                <input id="contactSearch" placeholder="جست‌وجو در نام، تلفن یا نقش..." oninput="renderContacts()">
+            </div>
+            <div id="contactsTable"></div>
+        </div>
+    </section>
+
+    <!-- محصولات -->
+    <section id="products" class="page">
+        <div class="card">
+            <h2>ثبت محصول</h2>
+            <form id="productForm">
+                <div class="grid-3">
+                    <div class="field">
+                        <label>نام محصول</label>
+                        <input id="productName" required>
+                    </div>
+                    <div class="field">
+                        <label>واحد</label>
+                        <input id="productUnit" placeholder="عدد، کیلو، تن، متر">
+                    </div>
+                    <div class="field">
+                        <label>دسته‌بندی</label>
+                        <input id="productCategory">
+                    </div>
+                    <div class="field">
+                        <label>قیمت پیش‌فرض</label>
+                        <input id="productPrice" type="number" step="any" value="0">
+                    </div>
+                    <div class="field full">
+                        <label>توضیحات</label>
+                        <textarea id="productNotes"></textarea>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="success">ذخیره محصول</button>
+                    <button type="button" class="light" onclick="resetProductForm()">پاک کردن فرم</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>فهرست محصولات</h2>
+            <div id="productsTable"></div>
+        </div>
+    </section>
+
+    <!-- انبارها و موجودی -->
+    <section id="warehouses" class="page">
+        <div class="card">
+            <h2>ثبت انبار</h2>
+            <form id="warehouseForm">
+                <div class="grid-3">
+                    <div class="field">
+                        <label>نام انبار</label>
+                        <input id="warehouseName" required>
+                    </div>
+                    <div class="field">
+                        <label>نشانی</label>
+                        <input id="warehouseAddress">
+                    </div>
+                    <div class="field">
+                        <label>توضیحات</label>
+                        <input id="warehouseNotes">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="success">ذخیره انبار</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>فهرست انبارها</h2>
+            <div id="warehousesTable"></div>
+        </div>
+
+        <div class="card">
+            <h2>موجودی فعلی</h2>
+            <div id="inventoryTable"></div>
+        </div>
+    </section>
+
+    <!-- فاکتور -->
+    <section id="invoices" class="page">
+        <div class="card">
+            <h2>ثبت خرید یا فروش</h2>
+
+            <form id="invoiceForm">
+                <div class="grid-3">
+                    <div class="field">
+                        <label>نوع عملیات</label>
+                        <select id="invoiceKind">
+                            <option value="sale">فروش</option>
+                            <option value="purchase">خرید</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>تاریخ</label>
+                        <input id="invoiceDate" type="date">
+                    </div>
+
+                    <div class="field">
+                        <label>مخاطب</label>
+                        <input id="invoiceContact" list="contactsList" required placeholder="اگر جدید باشد خودکار ایجاد می‌شود">
+                    </div>
+
+                    <div class="field">
+                        <label>انبار</label>
+                        <select id="invoiceWarehouse" required></select>
+                    </div>
+
+                    <div class="field">
+                        <label>کارگر</label>
+                        <input id="invoiceWorker" list="contactsList" placeholder="اختیاری">
+                    </div>
+
+                    <div class="field">
+                        <label>راننده / ماشین</label>
+                        <input id="invoiceDriver" list="contactsList" placeholder="اختیاری">
+                    </div>
+                </div>
+
+                <h3>اقلام فاکتور</h3>
+                <div class="invoice-items table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>محصول</th>
+                                <th>مقدار</th>
+                                <th>وزن پر</th>
+                                <th>وزن خالی</th>
+                                <th>وزن خالص</th>
+                                <th>فی / واحد</th>
+                                <th>کارگر</th>
+                                <th>ماشین</th>
+                                <th>جمع</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceItems"></tbody>
+                    </table>
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="light" onclick="addInvoiceItem()">افزودن محصول</button>
+                </div>
+
+                <h3>روش‌های پرداخت</h3>
+                <div class="payment-items table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>روش پرداخت</th>
+                                <th>مبلغ</th>
+                                <th>تاریخ سررسید</th>
+                                <th>شماره چک</th>
+                                <th>توضیحات</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoicePayments"></tbody>
+                    </table>
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="light" onclick="addInvoicePayment()">افزودن روش پرداخت</button>
+                </div>
+
+                <div class="grid-3" style="margin-top:15px">
+                    <div class="field">
+                        <label>تخفیف</label>
+                        <input id="invoiceDiscount" type="number" step="any" value="0">
+                    </div>
+                    <div class="field">
+                        <label>هزینه حمل / سایر هزینه‌ها</label>
+                        <input id="invoiceShipping" type="number" step="any" value="0">
+                    </div>
+                    <div class="field">
+                        <label>جمع نهایی</label>
+                        <input id="invoiceTotal" class="readonly" readonly value="0">
+                    </div>
+                    <div class="field full">
+                        <label>توضیحات فاکتور</label>
+                        <textarea id="invoiceNotes"></textarea>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="success">ذخیره فاکتور</button>
+                    <button type="button" class="light" onclick="resetInvoiceForm()">پاک کردن فرم</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>فهرست فاکتورها</h2>
+            <div id="invoicesTable"></div>
+        </div>
+    </section>
+
+    <!-- پرداخت ها -->
+    <section id="payments" class="page">
+        <div class="card">
+            <h2>ثبت پرداخت نقدی یا اعتباری مستقل</h2>
+            <form id="paymentForm">
+                <div class="grid-3">
+                    <div class="field">
+                        <label>مخاطب</label>
+                        <input id="standalonePaymentContact" list="contactsList" required>
+                    </div>
+                    <div class="field">
+                        <label>نوع پرداخت</label>
+                        <select id="standalonePaymentType">
+                            <option value="cash">نقدی</option>
+                            <option value="credit">اعتباری</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>جهت پرداخت</label>
+                        <select id="standalonePaymentDirection">
+                            <option value="out">پرداخت / خروج وجه</option>
+                            <option value="in">دریافت / ورود وجه</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>مبلغ</label>
+                        <input id="standalonePaymentAmount" type="number" step="any" required>
+                    </div>
+                    <div class="field">
+                        <label>تاریخ</label>
+                        <input id="standalonePaymentDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label>توضیحات</label>
+                        <input id="standalonePaymentNotes">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="success">ذخیره پرداخت</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>پرداخت‌های ثبت‌شده</h2>
+            <div id="paymentsTable"></div>
+        </div>
+    </section>
+
+    <!-- چک ها -->
+    <section id="checks" class="page">
+        <div class="card">
+            <h2>ثبت چک</h2>
+            <form id="checkForm">
+                <div class="grid-3">
+                    <div class="field">
+                        <label>مخاطب</label>
+                        <input id="checkContact" list="contactsList" required>
+                    </div>
+                    <div class="field">
+                        <label>شماره چک</label>
+                        <input id="checkNumber" required>
+                    </div>
+                    <div class="field">
+                        <label>بانک</label>
+                        <input id="checkBank">
+                    </div>
+                    <div class="field">
+                        <label>مبلغ</label>
+                        <input id="checkAmount" type="number" step="any" required>
+                    </div>
+                    <div class="field">
+                        <label>تاریخ صدور</label>
+                        <input id="checkIssueDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label>تاریخ سررسید</label>
+                        <input id="checkDueDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label>وضعیت</label>
+                        <select id="checkStatus">
+                            <option value="pending">در انتظار</option>
+                            <option value="paid">وصول‌شده</option>
+                            <option value="returned">برگشتی</option>
+                            <option value="cancelled">باطل‌شده</option>
+                        </select>
+                    </div>
+                    <div class="field full">
+                        <label>توضیحات</label>
+                        <textarea id="checkNotes"></textarea>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="success">ذخیره چک</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>فهرست چک‌ها</h2>
+            <div id="checksTable"></div>
+        </div>
+    </section>
+
+    <!-- اموال شخصی -->
+    <section id="assets" class="page">
+        <div class="card">
+            <h2>ثبت خرید و فروش اموال شخصی</h2>
+            <form id="assetForm">
+                <div class="grid-3">
+                    <div class="field">
+                        <label>نام مال</label>
+                        <input id="assetName" required placeholder="مثلاً خودرو، موبایل، زمین">
+                    </div>
+                    <div class="field">
+                        <label>نوع عملیات</label>
+                        <select id="assetKind">
+                            <option value="buy">خرید</option>
+                            <option value="sell">فروش</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>تاریخ</label>
+                        <input id="assetDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label>مخاطب طرف معامله</label>
+                        <input id="assetContact" list="contactsList">
+                    </div>
+                    <div class="field">
+                        <label>تعداد</label>
+                        <input id="assetQty" type="number" step="any" value="1">
+                    </div>
+                    <div class="field">
+                        <label>مبلغ</label>
+                        <input id="assetAmount" type="number" step="any" required>
+                    </div>
+                    <div class="field full">
+                        <label>توضیحات</label>
+                        <textarea id="assetNotes"></textarea>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="success">ذخیره معامله</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>فهرست اموال شخصی</h2>
+            <div id="assetsTable"></div>
+        </div>
+    </section>
+
+    <!-- گزارش ها -->
+    <section id="reports" class="page">
+        <div class="card">
+            <h2>صورتحساب مخاطب</h2>
+            <div class="grid-3">
+                <div class="field">
+                    <label>انتخاب مخاطب</label>
+                    <select id="reportContact"></select>
+                </div>
+                <div class="field">
+                    <label>از تاریخ</label>
+                    <input id="reportFrom" type="date">
+                </div>
+                <div class="field">
+                    <label>تا تاریخ</label>
+                    <input id="reportTo" type="date">
+                </div>
+            </div>
+            <div class="actions">
+                <button onclick="renderContactStatement()">نمایش صورتحساب</button>
+            </div>
+            <div id="contactStatement"></div>
+        </div>
+
+        <div class="card">
+            <h2>گزارش گردش محصولات</h2>
+            <div id="productMovementReport"></div>
+        </div>
+    </section>
+
+</div>
+
+<datalist id="contactsList"></datalist>
+<datalist id="productsList"></datalist>
+
+<script>
+"use strict";
+
+let SQL = null;
+let db = null;
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+function esc(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function num(value) {
+    return Number(value || 0);
+}
+
+function money(value) {
+    return new Intl.NumberFormat("fa-IR").format(Math.round(num(value)));
+}
+
+function setStatus(text) {
+    document.getElementById("dbStatus").textContent = text;
+}
+
+function query(sql, params = []) {
+    const statement = db.prepare(sql);
+    statement.bind(params);
+    const rows = [];
+
+    while (statement.step()) {
+        rows.push(statement.getAsObject());
+    }
+
+    statement.free();
+    return rows;
+}
+
+function run(sql, params = []) {
+    const statement = db.prepare(sql);
+    statement.bind(params);
+    statement.step();
+    statement.free();
+}
+
+function scalar(sql, params = []) {
+    const rows = query(sql, params);
+    if (!rows.length) return null;
+    return Object.values(rows[0])[0];
+}
+
+function databaseToBase64() {
+    const bytes = db.export();
+    let binary = "";
+    const chunk = 0x8000;
+
+    for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+
+    return btoa(binary);
+}
+
+function base64ToBytes(base64) {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+
+    return bytes;
+}
+
+function saveLocalCopy() {
+    try {
+        localStorage.setItem("mohram_plus_database", databaseToBase64());
+    } catch (e) {
+        console.warn("ذخیره خودکار انجام نشد:", e);
+    }
+}
+
+function createSchema() {
+    db.exec(`
+        PRAGMA foreign_keys = ON;
+
+        CREATE TABLE IF NOT EXISTS contacts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            phone TEXT,
+            roles TEXT,
+            address TEXT,
+            notes TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            unit TEXT DEFAULT 'عدد',
+            category TEXT,
+            default_price REAL DEFAULT 0,
+            notes TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS warehouses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            address TEXT,
+            notes TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS inventory (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            warehouse_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            qty REAL DEFAULT 0,
+            unit_cost REAL DEFAULT 0,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(warehouse_id, product_id),
+            FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE CASCADE,
+            FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS invoices (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            invoice_no TEXT NOT NULL UNIQUE,
+            kind TEXT NOT NULL CHECK(kind IN ('purchase','sale')),
+            invoice_date TEXT NOT NULL,
+            contact_id INTEGER,
+            warehouse_id INTEGER,
+            worker_id INTEGER,
+            driver_id INTEGER,
+            subtotal REAL DEFAULT 0,
+            discount REAL DEFAULT 0,
+            shipping REAL DEFAULT 0,
+            total REAL DEFAULT 0,
+            notes TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(contact_id) REFERENCES contacts(id) ON DELETE SET NULL,
+            FOREIGN KEY(warehouse_id) REFERENCES warehouses(id) ON DELETE SET NULL,
+            FOREIGN KEY(worker_id) REFERENCES contacts(id) ON DELETE SET NULL,
+            FOREIGN KEY(driver_id) REFERENCES contacts(id) ON DELETE SET NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS invoice_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            invoice_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            qty REAL DEFAULT 0,
+            gross_weight REAL DEFAULT 0,
+            tare_weight REAL DEFAULT 0,
+            net_weight REAL DEFAULT 0,
+            unit_price REAL DEFAULT 0,
+            labor REAL DEFAULT 0,
+            machine REAL DEFAULT 0,
+            line_total REAL DEFAULT 0,
+            FOREIGN KEY(invoice_id) REFERENCES invoices(id) ON DELETE CASCADE,
+            FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE RESTRICT
+        );
+
+        CREATE TABLE IF NOT EXISTS payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            invoice_id INTEGER,
+            method TEXT NOT NULL CHECK(method IN ('cash','credit','check')),
+            amount REAL DEFAULT 0,
+            due_date TEXT,
+            check_number TEXT,
+            description TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS checks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            payment_id INTEGER,
+            contact_id INTEGER,
+            number TEXT NOT NULL,
+            bank TEXT,
+            amount REAL DEFAULT 0,
+            issue_date TEXT,
+            due_date TEXT,
+            status TEXT DEFAULT 'pending',
+            notes TEXT,
+            FOREIGN KEY(payment_id) REFERENCES payments(id) ON DELETE SET NULL,
+            FOREIGN KEY(contact_id) REFERENCES contacts(id) ON DELETE SET NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS cash_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            contact_id INTEGER,
+            amount REAL DEFAULT 0,
+            direction TEXT NOT NULL CHECK(direction IN ('in','out')),
+            payment_date TEXT NOT NULL,
+            notes TEXT,
+            FOREIGN KEY(contact_id) REFERENCES contacts(id) ON DELETE SET NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS credit_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            contact_id INTEGER,
+            amount REAL DEFAULT 0,
+            direction TEXT NOT NULL CHECK(direction IN ('in','out')),
+            payment_date TEXT NOT NULL,
+            notes TEXT,
+            FOREIGN KEY(contact_id) REFERENCES contacts(id) ON DELETE SET NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS personal_assets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK(kind IN ('buy','sell')),
+            asset_date TEXT NOT NULL,
+            contact_id INTEGER,
+            qty REAL DEFAULT 1,
+            amount REAL DEFAULT 0,
+            notes TEXT,
+            FOREIGN KEY(contact_id) REFERENCES contacts(id) ON DELETE SET NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_invoice_date ON invoices(invoice_date);
+        CREATE INDEX IF NOT EXISTS idx_invoice_contact ON invoices(contact_id);
+        CREATE INDEX IF NOT EXISTS idx_items_product ON invoice_items(product_id);
+        CREATE INDEX IF NOT EXISTS idx_payments_invoice ON payments(invoice_id);
+    `);
+
+    if (scalar("SELECT COUNT(*) FROM warehouses") === 0) {
+        run(
+            "INSERT INTO warehouses(name, address, notes) VALUES(?,?,?)",
+            ["انبار اصلی", "", "انبار پیش‌فرض محرم +"]
+        );
+    }
+
+    saveLocalCopy();
+}
+
+function ensureContact(name, role = "") {
+    name = String(name || "").trim();
+    if (!name) return null;
+
+    let row = query("SELECT id, roles FROM contacts WHERE name = ?", [name])[0];
+
+    if (row) {
+        if (role && !String(row.roles || "").includes(role)) {
+            run("UPDATE contacts SET roles = ? WHERE id = ?", [
+                [row.roles, role].filter(Boolean).join("، "),
+                row.id
+            ]);
+        }
+        return row.id;
+    }
+
+    run(
+        "INSERT INTO contacts(name, roles) VALUES(?, ?)",
+        [name, role]
+    );
+
+    return scalar("SELECT last_insert_rowid()");
+}
+
+function ensureProduct(name) {
+    name = String(name || "").trim();
+    if (!name) return null;
+
+    const row = query("SELECT id FROM products WHERE name = ?", [name])[0];
+
+    if (row) return row.id;
+
+    run(
+        "INSERT INTO products(name, unit, default_price) VALUES(?,?,?)",
+        [name, "عدد", 0]
+    );
+
+    return scalar("SELECT last_insert_rowid()");
+}
+
+function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.tab === tabName);
+    });
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === tabName);
+    });
+
+    if (tabName === "reports") {
+        renderContactStatement();
+    }
+}
+
+document.querySelectorAll(".tab-btn").forEach(button => {
+    button.addEventListener("click", () => switchTab(button.dataset.tab));
+});
+
+function refreshAll() {
+    renderDashboard();
+    renderContacts();
+    renderProducts();
+    renderWarehouses();
+    renderInventory();
+    renderInvoices();
+    renderPayments();
+    renderChecks();
+    renderAssets();
+    renderDatalists();
+    renderReportContacts();
+
+    if (!document.querySelector("#invoiceItems tr")) {
+        addInvoiceItem();
+    }
+
+    if (!document.querySelector("#invoicePayments tr")) {
+        addInvoicePayment();
+    }
+
+    document.getElementById("invoiceDate").value ||= today();
+    document.getElementById("standalonePaymentDate").value ||= today();
+    document.getElementById("checkIssueDate").value ||= today();
+    document.getElementById("checkDueDate").value ||= today();
+    document.getElementById("assetDate").value ||= today();
+}
+
+function renderDatalists() {
+    const contacts = query("SELECT name FROM contacts ORDER BY name");
+    const products = query("SELECT name FROM products ORDER BY name");
+
+    document.getElementById("contactsList").innerHTML =
+        contacts.map(x => `<option value="${esc(x.name)}"></option>`).join("");
+
+    document.getElementById("productsList").innerHTML =
+        products.map(x => `<option value="${esc(x.name)}"></option>`).join("");
+
+    const warehouses = query("SELECT id, name FROM warehouses ORDER BY name");
+
+    document.getElementById("invoiceWarehouse").innerHTML =
+        warehouses.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+}
+
+function renderReportContacts() {
+    const current = document.getElementById("reportContact").value;
+
+    const contacts = query("SELECT id, name FROM contacts ORDER BY name");
+
+    document.getElementById("reportContact").innerHTML =
+        `<option value="">همه مخاطبین</option>` +
+        contacts.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+
+    if (current) {
+        document.getElementById("reportContact").value = current;
+    }
+}
+
+function renderDashboard() {
+    const invoices = scalar("SELECT COUNT(*) FROM invoices");
+    const products = scalar("SELECT COUNT(*) FROM products");
+    const contacts = scalar("SELECT COUNT(*) FROM contacts");
+    const stock = scalar("SELECT COALESCE(SUM(qty),0) FROM inventory");
+
+    document.getElementById("dashboardStats").innerHTML = `
+        <div class="stat">
+            <div class="title">تعداد فاکتورها</div>
+            <div class="value">${money(invoices)}</div>
+        </div>
+        <div class="stat">
+            <div class="title">تعداد مخاطبین</div>
+            <div class="value">${money(contacts)}</div>
+        </div>
+        <div class="stat">
+            <div class="title">تعداد محصولات</div>
+            <div class="value">${money(products)}</div>
+        </div>
+        <div class="stat">
+            <div class="title">جمع مقدار موجودی</div>
+            <div class="value">${money(stock)}</div>
+        </div>
+    `;
+
+    const rows = query(`
+        SELECT
+            i.id,
+            i.invoice_no,
+            i.kind,
+            i.invoice_date,
+            COALESCE(c.name, 'بدون مخاطب') contact_name,
+            i.total
+        FROM invoices i
+        LEFT JOIN contacts c ON c.id = i.contact_id
+        ORDER BY i.id DESC
+        LIMIT 10
+    `);
+
+    document.getElementById("recentInvoices").innerHTML = invoiceTable(rows);
+}
+
+function invoiceKindLabel(kind) {
+    return kind === "purchase"
+        ? `<span class="badge warning">خرید</span>`
+        : `<span class="badge success">فروش</span>`;
+}
+
+function invoiceTable(rows) {
+    if (!rows.length) return `<div class="empty">اطلاعاتی ثبت نشده است.</div>`;
+
+    return `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>شماره</th>
+                    <th>نوع</th>
+                    <th>تاریخ</th>
+                    <th>مخاطب</th>
+                    <th>مبلغ</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.invoice_no)}</td>
+                        <td>${invoiceKindLabel(row.kind)}</td>
+                        <td>${esc(row.invoice_date)}</td>
+                        <td>${esc(row.contact_name)}</td>
+                        <td>${money(row.total)}</td>
+                        <td>
+                            <button class="small danger" onclick="deleteInvoice(${row.id})">حذف</button>
+                        </td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>`;
+}
+
+function renderContacts() {
+    const search = document.getElementById("contactSearch")?.value?.trim() || "";
+    const like = `%${search}%`;
+
+    const rows = query(`
+        SELECT id, name, phone, roles, address
+        FROM contacts
+        WHERE name LIKE ? OR phone LIKE ? OR roles LIKE ?
+        ORDER BY name
+    `, [like, like, like]);
+
+    if (!rows.length) {
+        document.getElementById("contactsTable").innerHTML =
+            `<div class="empty">مخاطبی پیدا نشد.</div>`;
+        return;
+    }
+
+    document.getElementById("contactsTable").innerHTML = `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>نام</th>
+                    <th>تلفن</th>
+                    <th>نقش</th>
+                    <th>نشانی</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.name)}</td>
+                        <td>${esc(row.phone)}</td>
+                        <td>${esc(row.roles)}</td>
+                        <td>${esc(row.address)}</td>
+                        <td>
+                            <button class="small danger" onclick="deleteContact(${row.id})">حذف</button>
+                        </td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>`;
+}
+
+function renderProducts() {
+    const rows = query(`
+        SELECT id, name, unit, category, default_price
+        FROM products
+        ORDER BY name
+    `);
+
+    if (!rows.length) {
+        document.getElementById("productsTable").innerHTML =
+            `<div class="empty">محصولی ثبت نشده است.</div>`;
+        return;
+    }
+
+    document.getElementById("productsTable").innerHTML = `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>نام محصول</th>
+                    <th>واحد</th>
+                    <th>دسته‌بندی</th>
+                    <th>قیمت پیش‌فرض</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.name)}</td>
+                        <td>${esc(row.unit)}</td>
+                        <td>${esc(row.category)}</td>
+                        <td>${money(row.default_price)}</td>
+                        <td>
+                            <button class="small danger" onclick="deleteProduct(${row.id})">حذف</button>
+                        </td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>`;
+}
+
+function renderWarehouses() {
+    const rows = query(`
+        SELECT id, name, address, notes
+        FROM warehouses
+        ORDER BY name
+    `);
+
+    document.getElementById("warehousesTable").innerHTML = rows.length ? `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>نام انبار</th>
+                    <th>نشانی</th>
+                    <th>توضیحات</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.name)}</td>
+                        <td>${esc(row.address)}</td>
+                        <td>${esc(row.notes)}</td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>` : `<div class="empty">انباری ثبت نشده است.</div>`;
+}
+
+function renderInventory() {
+    const rows = query(`
+        SELECT
+            i.id,
+            w.name warehouse_name,
+            p.name product_name,
+            p.unit,
+            i.qty,
+            i.unit_cost
+        FROM inventory i
+        JOIN warehouses w ON w.id = i.warehouse_id
+        JOIN products p ON p.id = i.product_id
+        ORDER BY w.name, p.name
+    `);
+
+    document.getElementById("inventoryTable").innerHTML = rows.length ? `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>انبار</th>
+                    <th>محصول</th>
+                    <th>مقدار</th>
+                    <th>واحد</th>
+                    <th>بهای واحد</th>
+                    <th>ارزش تقریبی</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.warehouse_name)}</td>
+                        <td>${esc(row.product_name)}</td>
+                        <td>${money(row.qty)}</td>
+                        <td>${esc(row.unit)}</td>
+                        <td>${money(row.unit_cost)}</td>
+                        <td>${money(num(row.qty) * num(row.unit_cost))}</td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>` : `<div class="empty">موجودی‌ای ثبت نشده است.</div>`;
+}
+
+function renderInvoices() {
+    const rows = query(`
+        SELECT
+            i.id,
+            i.invoice_no,
+            i.kind,
+            i.invoice_date,
+            COALESCE(c.name, 'بدون مخاطب') contact_name,
+            i.total
+        FROM invoices i
+        LEFT JOIN contacts c ON c.id = i.contact_id
+        ORDER BY i.id DESC
+    `);
+
+    document.getElementById("invoicesTable").innerHTML = invoiceTable(rows);
+}
+
+function renderPayments() {
+    const rows = query(`
+        SELECT
+            cp.payment_date AS payment_date,
+            'نقدی' AS payment_type,
+            c.name AS contact_name,
+            cp.direction,
+            cp.amount,
+            cp.notes
+        FROM cash_payments cp
+        LEFT JOIN contacts c ON c.id = cp.contact_id
+
+        UNION ALL
+
+        SELECT
+            cr.payment_date,
+            'اعتباری',
+            c.name,
+            cr.direction,
+            cr.amount,
+            cr.notes
+        FROM credit_payments cr
+        LEFT JOIN contacts c ON c.id = cr.contact_id
+
+        ORDER BY payment_date DESC
+    `);
+
+    document.getElementById("paymentsTable").innerHTML = rows.length ? `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>تاریخ</th>
+                    <th>نوع</th>
+                    <th>مخاطب</th>
+                    <th>جهت</th>
+                    <th>مبلغ</th>
+                    <th>توضیحات</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.payment_date)}</td>
+                        <td>${esc(row.payment_type)}</td>
+                        <td>${esc(row.contact_name || "بدون مخاطب")}</td>
+                        <td>${row.direction === "in"
+                            ? `<span class="badge success">دریافت</span>`
+                            : `<span class="badge warning">پرداخت</span>`}</td>
+                        <td>${money(row.amount)}</td>
+                        <td>${esc(row.notes)}</td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>` : `<div class="empty">پرداخت مستقلی ثبت نشده است.</div>`;
+}
+
+function checkStatusLabel(status) {
+    const map = {
+        pending: ["در انتظار", "warning"],
+        paid: ["وصول‌شده", "success"],
+        returned: ["برگشتی", "danger"],
+        cancelled: ["باطل‌شده", "danger"]
+    };
+
+    const item = map[status] || [status, ""];
+    return `<span class="badge ${item[1]}">${item[0]}</span>`;
+}
+
+function renderChecks() {
+    const rows = query(`
+        SELECT
+            ch.id,
+            ch.number,
+            ch.bank,
+            ch.amount,
+            ch.issue_date,
+            ch.due_date,
+            ch.status,
+            COALESCE(c.name, 'بدون مخاطب') contact_name
+        FROM checks ch
+        LEFT JOIN contacts c ON c.id = ch.contact_id
+        ORDER BY ch.due_date DESC, ch.id DESC
+    `);
+
+    document.getElementById("checksTable").innerHTML = rows.length ? `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>شماره</th>
+                    <th>مخاطب</th>
+                    <th>بانک</th>
+                    <th>مبلغ</th>
+                    <th>صدور</th>
+                    <th>سررسید</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.number)}</td>
+                        <td>${esc(row.contact_name)}</td>
+                        <td>${esc(row.bank)}</td>
+                        <td>${money(row.amount)}</td>
+                        <td>${esc(row.issue_date)}</td>
+                        <td>${esc(row.due_date)}</td>
+                        <td>${checkStatusLabel(row.status)}</td>
+                        <td>
+                            <button class="small danger" onclick="deleteCheck(${row.id})">حذف</button>
+                        </td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>` : `<div class="empty">چکی ثبت نشده است.</div>`;
+}
+
+function renderAssets() {
+    const rows = query(`
+        SELECT
+            a.id,
+            a.name,
+            a.kind,
+            a.asset_date,
+            COALESCE(c.name, 'بدون مخاطب') contact_name,
+            a.qty,
+            a.amount,
+            a.notes
+        FROM personal_assets a
+        LEFT JOIN contacts c ON c.id = a.contact_id
+        ORDER BY a.asset_date DESC, a.id DESC
+    `);
+
+    document.getElementById("assetsTable").innerHTML = rows.length ? `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>مال</th>
+                    <th>عملیات</th>
+                    <th>تاریخ</th>
+                    <th>طرف معامله</th>
+                    <th>تعداد</th>
+                    <th>مبلغ</th>
+                    <th>توضیحات</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.name)}</td>
+                        <td>${row.kind === "buy"
+                            ? `<span class="badge warning">خرید</span>`
+                            : `<span class="badge success">فروش</span>`}</td>
+                        <td>${esc(row.asset_date)}</td>
+                        <td>${esc(row.contact_name)}</td>
+                        <td>${money(row.qty)}</td>
+                        <td>${money(row.amount)}</td>
+                        <td>${esc(row.notes)}</td>
+                        <td>
+                            <button class="small danger" onclick="deleteAsset(${row.id})">حذف</button>
+                        </td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>` : `<div class="empty">مال شخصی ثبت نشده است.</div>`;
+}
+
+/* -------------------- مخاطبین -------------------- */
+
+document.getElementById("contactForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    try {
+        run(`
+            INSERT INTO contacts(name, phone, roles, address, notes)
+            VALUES(?,?,?,?,?)
+        `, [
+            document.getElementById("contactName").value.trim(),
+            document.getElementById("contactPhone").value.trim(),
+            document.getElementById("contactRoles").value.trim(),
+            document.getElementById("contactAddress").value.trim(),
+            document.getElementById("contactNotes").value.trim()
+        ]);
+
+        saveLocalCopy();
+        resetContactForm();
+        refreshAll();
+        alert("مخاطب ذخیره شد.");
+    } catch (e) {
+        alert("امکان ذخیره مخاطب وجود ندارد. احتمالاً این نام قبلاً ثبت شده است.");
+    }
+});
+
+function resetContactForm() {
+    document.getElementById("contactForm").reset();
+}
+
+function deleteContact(id) {
+    if (!confirm("این مخاطب حذف شود؟ اطلاعات فاکتورهای او باقی می‌ماند.")) return;
+
+    run("DELETE FROM contacts WHERE id = ?", [id]);
+    saveLocalCopy();
+    refreshAll();
+}
+
+/* -------------------- محصولات -------------------- */
+
+document.getElementById("productForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    try {
+        run(`
+            INSERT INTO products(name, unit, category, default_price, notes)
+            VALUES(?,?,?,?,?)
+        `, [
+            document.getElementById("productName").value.trim(),
+            document.getElementById("productUnit").value.trim() || "عدد",
+            document.getElementById("productCategory").value.trim(),
+            num(document.getElementById("productPrice").value),
+            document.getElementById("productNotes").value.trim()
+        ]);
+
+        saveLocalCopy();
+        resetProductForm();
+        refreshAll();
+        alert("محصول ذخیره شد.");
+    } catch (e) {
+        alert("امکان ذخیره محصول وجود ندارد. احتمالاً این محصول قبلاً ثبت شده است.");
+    }
+});
+
+function resetProductForm() {
+    document.getElementById("productForm").reset();
+    document.getElementById("productUnit").value = "عدد";
+    document.getElementById("productPrice").value = "0";
+}
+
+function deleteProduct(id) {
+    if (!confirm("این محصول حذف شود؟ اگر در فاکتورها استفاده شده باشد حذف نمی‌شود.")) return;
+
+    try {
+        run("DELETE FROM products WHERE id = ?", [id]);
+        saveLocalCopy();
+        refreshAll();
+    } catch (e) {
+        alert("این محصول در فاکتور یا موجودی استفاده شده و قابل حذف نیست.");
+    }
+}
+
+/* -------------------- انبار -------------------- */
+
+document.getElementById("warehouseForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    try {
+        run(`
+            INSERT INTO warehouses(name, address, notes)
+            VALUES(?,?,?)
+        `, [
+            document.getElementById("warehouseName").value.trim(),
+            document.getElementById("warehouseAddress").value.trim(),
+            document.getElementById("warehouseNotes").value.trim()
+        ]);
+
+        saveLocalCopy();
+        document.getElementById("warehouseForm").reset();
+        refreshAll();
+        alert("انبار ذخیره شد.");
+    } catch (e) {
+        alert("امکان ذخیره انبار وجود ندارد.");
+    }
+});
+
+/* -------------------- اقلام فاکتور -------------------- */
+
+function addInvoiceItem() {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>
+            <input class="i-product" list="productsList" placeholder="محصول">
+        </td>
+        <td>
+            <input class="i-qty" type="number" step="any" value="1">
+        </td>
+        <td>
+            <input class="i-gross" type="number" step="any" value="0">
+        </td>
+        <td>
+            <input class="i-tare" type="number" step="any" value="0">
+        </td>
+        <td>
+            <input class="i-net readonly" type="number" step="any" value="0" readonly>
+        </td>
+        <td>
+            <input class="i-price" type="number" step="any" value="0">
+        </td>
+        <td>
+            <input class="i-labor" type="number" step="any" value="0">
+        </td>
+        <td>
+            <input class="i-machine" type="number" step="any" value="0">
+        </td>
+        <td class="line-total">0</td>
+        <td>
+            <button type="button" class="small danger" onclick="this.closest('tr').remove(); recalcInvoice()">حذف</button>
+        </td>
+    `;
+
+    document.getElementById("invoiceItems").appendChild(row);
+
+    row.querySelectorAll("input").forEach(input => {
+        input.addEventListener("input", recalcInvoice);
+    });
+
+    recalcInvoice();
+}
+
+function recalcInvoice() {
+    let subtotal = 0;
+
+    document.querySelectorAll("#invoiceItems tr").forEach(row => {
+        const gross = num(row.querySelector(".i-gross")?.value);
+        const tare = num(row.querySelector(".i-tare")?.value);
+        const qty = num(row.querySelector(".i-qty")?.value);
+        const price = num(row.querySelector(".i-price")?.value);
+        const labor = num(row.querySelector(".i-labor")?.value);
+        const machine = num(row.querySelector(".i-machine")?.value);
+
+        const net = Math.max(0, gross - tare);
+        const total = qty * price + labor + machine;
+
+        if (row.querySelector(".i-net")) {
+            row.querySelector(".i-net").value = net;
+        }
+
+        if (row.querySelector(".line-total")) {
+            row.querySelector(".line-total").textContent = money(total);
+        }
+
+        subtotal += total;
+    });
+
+    const discount = num(document.getElementById("invoiceDiscount").value);
+    const shipping = num(document.getElementById("invoiceShipping").value);
+    const total = subtotal - discount + shipping;
+
+    document.getElementById("invoiceTotal").value = Math.max(0, total);
+}
+
+document.getElementById("invoiceDiscount").addEventListener("input", recalcInvoice);
+document.getElementById("invoiceShipping").addEventListener("input", recalcInvoice);
+
+function getInvoiceItems() {
+    const items = [];
+
+    document.querySelectorAll("#invoiceItems tr").forEach(row => {
+        const product = row.querySelector(".i-product").value.trim();
+        if (!product) return;
+
+        const qty = num(row.querySelector(".i-qty").value);
+        const gross = num(row.querySelector(".i-gross").value);
+        const tare = num(row.querySelector(".i-tare").value);
+        const net = Math.max(0, gross - tare);
+        const unitPrice = num(row.querySelector(".i-price").value);
+        const labor = num(row.querySelector(".i-labor").value);
+        const machine = num(row.querySelector(".i-machine").value);
+        const lineTotal = qty * unitPrice + labor + machine;
+
+        items.push({
+            product,
+            qty,
+            gross,
+            tare,
+            net,
+            unitPrice,
+            labor,
+            machine,
+            lineTotal
+        });
+    });
+
+    return items;
+}
+
+/* -------------------- روش پرداخت فاکتور -------------------- */
+
+function addInvoicePayment() {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>
+            <select class="p-method">
+                <option value="cash">نقدی</option>
+                <option value="credit">اعتباری</option>
+                <option value="check">چک</option>
+            </select>
+        </td>
+        <td>
+            <input class="p-amount" type="number" step="any" value="0">
+        </td>
+        <td>
+            <input class="p-due" type="date">
+        </td>
+        <td>
+            <input class="p-check">
+        </td>
+        <td>
+            <input class="p-description">
+        </td>
+        <td>
+            <button type="button" class="small danger" onclick="this.closest('tr').remove()">حذف</button>
+        </td>
+    `;
+
+    document.getElementById("invoicePayments").appendChild(row);
+}
+
+function getInvoicePayments() {
+    const payments = [];
+
+    document.querySelectorAll("#invoicePayments tr").forEach(row => {
+        const amount = num(row.querySelector(".p-amount").value);
+        if (amount <= 0) return;
+
+        payments.push({
+            method: row.querySelector(".p-method").value,
+            amount,
+            dueDate: row.querySelector(".p-due").value,
+            checkNumber: row.querySelector(".p-check").value.trim(),
+            description: row.querySelector(".p-description").value.trim()
+        });
+    });
+
+    return payments;
+}
+
+/* -------------------- ذخیره فاکتور -------------------- */
+
+document.getElementById("invoiceForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const items = getInvoiceItems();
+
+    if (!items.length) {
+        alert("حداقل یک محصول برای فاکتور وارد کنید.");
+        return;
+    }
+
+    const warehouseId = document.getElementById("invoiceWarehouse").value;
+
+    if (!warehouseId) {
+        alert("یک انبار انتخاب کنید.");
+        return;
+    }
+
+    const kind = document.getElementById("invoiceKind").value;
+    const date = document.getElementById("invoiceDate").value || today();
+
+    const contactId = ensureContact(
+        document.getElementById("invoiceContact").value,
+        kind === "purchase" ? "فروشنده" : "خریدار"
+    );
+
+    const workerId = ensureContact(
+        document.getElementById("invoiceWorker").value,
+        "کارگر"
+    );
+
+    const driverId = ensureContact(
+        document.getElementById("invoiceDriver").value,
+        "راننده"
+    );
+
+    const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+    const discount = num(document.getElementById("invoiceDiscount").value);
+    const shipping = num(document.getElementById("invoiceShipping").value);
+    const total = Math.max(0, subtotal - discount + shipping);
+    const invoiceNo = "MP-" + Date.now();
+
+    try {
+        db.exec("BEGIN");
+
+        run(`
+            INSERT INTO invoices(
+                invoice_no, kind, invoice_date, contact_id, warehouse_id,
+                worker_id, driver_id, subtotal, discount, shipping, total, notes
+            )
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+        `, [
+            invoiceNo,
+            kind,
+            date,
+            contactId,
+            warehouseId,
+            workerId,
+            driverId,
+            subtotal,
+            discount,
+            shipping,
+            total,
+            document.getElementById("invoiceNotes").value.trim()
+        ]);
+
+        const invoiceId = scalar("SELECT last_insert_rowid()");
+
+        for (const item of items) {
+            const productId = ensureProduct(item.product);
+
+            run(`
+                INSERT INTO invoice_items(
+                    invoice_id, product_id, qty, gross_weight, tare_weight,
+                    net_weight, unit_price, labor, machine, line_total
+                )
+                VALUES(?,?,?,?,?,?,?,?,?,?)
+            `, [
+                invoiceId,
+                productId,
+                item.qty,
+                item.gross,
+                item.tare,
+                item.net,
+                item.unitPrice,
+                item.labor,
+                item.machine,
+                item.lineTotal
+            ]);
+
+            const delta = kind === "purchase" ? item.qty : -item.qty;
+
+            run(`
+                INSERT INTO inventory(
+                    warehouse_id, product_id, qty, unit_cost
+                )
+                VALUES(?,?,?,?)
+                ON CONFLICT(warehouse_id, product_id)
+                DO UPDATE SET
+                    qty = inventory.qty + excluded.qty,
+                    unit_cost = excluded.unit_cost,
+                    updated_at = CURRENT_TIMESTAMP
+            `, [
+                warehouseId,
+                productId,
+                delta,
+                item.unitPrice
+            ]);
+        }
+
+        const payments = getInvoicePayments();
+
+        for (const payment of payments) {
+            run(`
+                INSERT INTO payments(
+                    invoice_id, method, amount, due_date, check_number, description
+                )
+                VALUES(?,?,?,?,?,?)
+            `, [
+                invoiceId,
+                payment.method,
+                payment.amount,
+                payment.dueDate || null,
+                payment.checkNumber,
+                payment.description
+            ]);
+
+            if (payment.method === "check") {
+                const paymentId = scalar("SELECT last_insert_rowid()");
+
+                run(`
+                    INSERT INTO checks(
+                        payment_id, contact_id, number, amount,
+                        issue_date, due_date, status, notes
+                    )
+                    VALUES(?,?,?,?,?,?,?,?)
+                `, [
+                    paymentId,
+                    contactId,
+                    payment.checkNumber || ("چک-" + paymentId),
+                    payment.amount,
+                    date,
+                    payment.dueDate || null,
+                    "pending",
+                    payment.description
+                ]);
+            }
+        }
+
+        db.exec("COMMIT");
+
+        saveLocalCopy();
+        resetInvoiceForm();
+        refreshAll();
+
+        alert("فاکتور با موفقیت ثبت شد.");
+    } catch (e) {
+        try {
+            db.exec("ROLLBACK");
+        } catch (_) {}
+
+        console.error(e);
+        alert("خطا در ثبت فاکتور: " + e.message);
+    }
+});
+
+function resetInvoiceForm() {
+    document.getElementById("invoiceForm").reset();
+    document.getElementById("invoiceDate").value = today();
+    document.getElementById("invoiceDiscount").value = 0;
+    document.getElementById("invoiceShipping").value = 0;
+    document.getElementById("invoiceItems").innerHTML = "";
+    document.getElementById("invoicePayments").innerHTML = "";
+    addInvoiceItem();
+    addInvoicePayment();
+    recalcInvoice();
+}
+
+function deleteInvoice(id) {
+    if (!confirm("این فاکتور حذف شود؟ موجودی انبار نیز اصلاح خواهد شد.")) return;
+
+    try {
+        db.exec("BEGIN");
+
+        const invoice = query(
+            "SELECT kind, warehouse_id FROM invoices WHERE id = ?",
+            [id]
+        )[0];
+
+        if (!invoice) {
+            db.exec("ROLLBACK");
+            return;
+        }
+
+        const items = query(`
+            SELECT product_id, qty
+            FROM invoice_items
+            WHERE invoice_id = ?
+        `, [id]);
+
+        for (const item of items) {
+            const delta = invoice.kind === "purchase"
+                ? -num(item.qty)
+                : num(item.qty);
+
+            run(`
+                UPDATE inventory
+                SET qty = qty + ?, updated_at = CURRENT_TIMESTAMP
+                WHERE warehouse_id = ? AND product_id = ?
+            `, [
+                delta,
+                invoice.warehouse_id,
+                item.product_id
+            ]);
+        }
+
+        run("DELETE FROM invoices WHERE id = ?", [id]);
+
+        db.exec("COMMIT");
+        saveLocalCopy();
+        refreshAll();
+    } catch (e) {
+        try {
+            db.exec("ROLLBACK");
+        } catch (_) {}
+
+        alert("حذف فاکتور انجام نشد.");
+    }
+}
+
+/* -------------------- پرداخت مستقل -------------------- */
+
+document.getElementById("paymentForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const contactId = ensureContact(
+        document.getElementById("standalonePaymentContact").value,
+        "طرف حساب"
+    );
+
+    const type = document.getElementById("standalonePaymentType").value;
+    const direction = document.getElementById("standalonePaymentDirection").value;
+    const amount = num(document.getElementById("standalonePaymentAmount").value);
+    const date = document.getElementById("standalonePaymentDate").value || today();
+    const notes = document.getElementById("standalonePaymentNotes").value.trim();
+
+    if (amount <= 0) {
+        alert("مبلغ باید بیشتر از صفر باشد.");
+        return;
+    }
+
+    if (type === "cash") {
+        run(`
+            INSERT INTO cash_payments(
+                contact_id, amount, direction, payment_date, notes
+            )
+            VALUES(?,?,?,?,?)
+        `, [contactId, amount, direction, date, notes]);
+    } else {
+        run(`
+            INSERT INTO credit_payments(
+                contact_id, amount, direction, payment_date, notes
+            )
+            VALUES(?,?,?,?,?)
+        `, [contactId, amount, direction, date, notes]);
+    }
+
+    saveLocalCopy();
+    document.getElementById("paymentForm").reset();
+    document.getElementById("standalonePaymentDate").value = today();
+    refreshAll();
+
+    alert("پرداخت ثبت شد.");
+});
+
+/* -------------------- چک -------------------- */
+
+document.getElementById("checkForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const contactId = ensureContact(
+        document.getElementById("checkContact").value,
+        "طرف چک"
+    );
+
+    run(`
+        INSERT INTO checks(
+            contact_id, number, bank, amount,
+            issue_date, due_date, status, notes
+        )
+        VALUES(?,?,?,?,?,?,?,?)
+    `, [
+        contactId,
+        document.getElementById("checkNumber").value.trim(),
+        document.getElementById("checkBank").value.trim(),
+        num(document.getElementById("checkAmount").value),
+        document.getElementById("checkIssueDate").value || today(),
+        document.getElementById("checkDueDate").value || today(),
+        document.getElementById("checkStatus").value,
+        document.getElementById("checkNotes").value.trim()
+    ]);
+
+    saveLocalCopy();
+    document.getElementById("checkForm").reset();
+    document.getElementById("checkIssueDate").value = today();
+    document.getElementById("checkDueDate").value = today();
+    refreshAll();
+
+    alert("چک ثبت شد.");
+});
+
+function deleteCheck(id) {
+    if (!confirm("این چک حذف شود؟")) return;
+
+    run("DELETE FROM checks WHERE id = ?", [id]);
+    saveLocalCopy();
+    refreshAll();
+}
+
+/* -------------------- اموال شخصی -------------------- */
+
+document.getElementById("assetForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const contactName = document.getElementById("assetContact").value.trim();
+    const contactId = ensureContact(contactName, "طرف معامله مال شخصی");
+
+    run(`
+        INSERT INTO personal_assets(
+            name, kind, asset_date, contact_id, qty, amount, notes
+        )
+        VALUES(?,?,?,?,?,?,?)
+    `, [
+        document.getElementById("assetName").value.trim(),
+        document.getElementById("assetKind").value,
+        document.getElementById("assetDate").value || today(),
+        contactId,
+        num(document.getElementById("assetQty").value),
+        num(document.getElementById("assetAmount").value),
+        document.getElementById("assetNotes").value.trim()
+    ]);
+
+    saveLocalCopy();
+    document.getElementById("assetForm").reset();
+    document.getElementById("assetDate").value = today();
+    document.getElementById("assetQty").value = 1;
+    refreshAll();
+
+    alert("معامله مال شخصی ثبت شد.");
+});
+
+function deleteAsset(id) {
+    if (!confirm("این معامله حذف شود؟")) return;
+
+    run("DELETE FROM personal_assets WHERE id = ?", [id]);
+    saveLocalCopy();
+    refreshAll();
+}
+
+/* -------------------- گزارش مخاطب -------------------- */
+
+function renderContactStatement() {
+    const contactId = document.getElementById("reportContact").value;
+    const from = document.getElementById("reportFrom").value;
+    const to = document.getElementById("reportTo").value;
+
+    let rows = [];
+
+    let invoiceSql = `
+        SELECT
+            i.invoice_date AS date,
+            CASE
+                WHEN i.kind = 'purchase' THEN 'فاکتور خرید'
+                ELSE 'فاکتور فروش'
+            END AS type,
+            i.invoice_no AS description,
+            i.total AS amount,
+            CASE
+                WHEN i.kind = 'purchase' THEN 'خروج'
+                ELSE 'ورود'
+            END AS direction
+        FROM invoices i
+        WHERE 1=1
+    `;
+
+    const invoiceParams = [];
+
+    if (contactId) {
+        invoiceSql += " AND i.contact_id = ?";
+        invoiceParams.push(contactId);
+    }
+
+    if (from) {
+        invoiceSql += " AND i.invoice_date >= ?";
+        invoiceParams.push(from);
+    }
+
+    if (to) {
+        invoiceSql += " AND i.invoice_date <= ?";
+        invoiceParams.push(to);
+    }
+
+    rows = rows.concat(query(invoiceSql, invoiceParams));
+
+    let cashSql = `
+        SELECT
+            cp.payment_date AS date,
+            'پرداخت نقدی' AS type,
+            COALESCE(cp.notes, '') AS description,
+            cp.amount AS amount,
+            CASE WHEN cp.direction = 'in' THEN 'ورود' ELSE 'خروج' END AS direction
+        FROM cash_payments cp
+        WHERE 1=1
+    `;
+
+    const cashParams = [];
+
+    if (contactId) {
+        cashSql += " AND cp.contact_id = ?";
+        cashParams.push(contactId);
+    }
+
+    if (from) {
+        cashSql += " AND cp.payment_date >= ?";
+        cashParams.push(from);
+    }
+
+    if (to) {
+        cashSql += " AND cp.payment_date <= ?";
+        cashParams.push(to);
+    }
+
+    rows = rows.concat(query(cashSql, cashParams));
+
+    let creditSql = `
+        SELECT
+            cp.payment_date AS date,
+            'پرداخت اعتباری' AS type,
+            COALESCE(cp.notes, '') AS description,
+            cp.amount AS amount,
+            CASE WHEN cp.direction = 'in' THEN 'ورود' ELSE 'خروج' END AS direction
+        FROM credit_payments cp
+        WHERE 1=1
+    `;
+
+    const creditParams = [];
+
+    if (contactId) {
+        creditSql += " AND cp.contact_id = ?";
+        creditParams.push(contactId);
+    }
+
+    if (from) {
+        creditSql += " AND cp.payment_date >= ?";
+        creditParams.push(from);
+    }
+
+    if (to) {
+        creditSql += " AND cp.payment_date <= ?";
+        creditParams.push(to);
+    }
+
+    rows = rows.concat(query(creditSql, creditParams));
+
+    rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+    const totalIn = rows
+        .filter(row => row.direction === "ورود")
+        .reduce((sum, row) => sum + num(row.amount), 0);
+
+    const totalOut = rows
+        .filter(row => row.direction === "خروج")
+        .reduce((sum, row) => sum + num(row.amount), 0);
+
+    if (!rows.length) {
+        document.getElementById("contactStatement").innerHTML =
+            `<div class="empty">برای این فیلتر اطلاعاتی پیدا نشد.</div>`;
+        return;
+    }
+
+    document.getElementById("contactStatement").innerHTML = `
+        <div class="stats" style="margin-top:18px">
+            <div class="stat">
+                <div class="title">جمع ورود</div>
+                <div class="value">${money(totalIn)}</div>
+            </div>
+            <div class="stat">
+                <div class="title">جمع خروج</div>
+                <div class="value">${money(totalOut)}</div>
+            </div>
+            <div class="stat">
+                <div class="title">مانده ورود منهای خروج</div>
+                <div class="value">${money(totalIn - totalOut)}</div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>نوع</th>
+                        <th>شرح</th>
+                        <th>ورود</th>
+                        <th>خروج</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map(row => `
+                        <tr>
+                            <td>${esc(row.date)}</td>
+                            <td>${esc(row.type)}</td>
+                            <td>${esc(row.description)}</td>
+                            <td>${row.direction === "ورود" ? money(row.amount) : "-"}</td>
+                            <td>${row.direction === "خروج" ? money(row.amount) : "-"}</td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+/* -------------------- گزارش گردش محصولات -------------------- */
+
+function renderProductMovementReport() {
+    const rows = query(`
+        SELECT
+            p.name AS product_name,
+            p.unit,
+            COALESCE(SUM(CASE WHEN i.kind = 'purchase' THEN ii.qty ELSE 0 END), 0) AS purchased,
+            COALESCE(SUM(CASE WHEN i.kind = 'sale' THEN ii.qty ELSE 0 END), 0) AS sold
+        FROM products p
+        LEFT JOIN invoice_items ii ON ii.product_id = p.id
+        LEFT JOIN invoices i ON i.id = ii.invoice_id
+        GROUP BY p.id
+        ORDER BY p.name
+    `);
+
+    document.getElementById("productMovementReport").innerHTML = rows.length ? `
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>محصول</th>
+                    <th>واحد</th>
+                    <th>جمع خرید</th>
+                    <th>جمع فروش</th>
+                    <th>مانده گردش</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map(row => `
+                    <tr>
+                        <td>${esc(row.product_name)}</td>
+                        <td>${esc(row.unit)}</td>
+                        <td>${money(row.purchased)}</td>
+                        <td>${money(row.sold)}</td>
+                        <td>${money(num(row.purchased) - num(row.sold))}</td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    </div>` : `<div class="empty">گزارشی وجود ندارد.</div>`;
+}
+
+/* -------------------- فایل دیتابیس -------------------- */
+
+function downloadDatabase() {
+    if (!db) return;
+
+    const bytes = db.export();
+    const blob = new Blob([bytes], {type: "application/x-sqlite3"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "mohram-plus.sqlite";
+    a.click();
+
+    URL.revokeObjectURL(url);
+    setStatus("دیتابیس ذخیره شد: mohram-plus.sqlite");
+}
+
+function newDatabase() {
+    if (!confirm("یک پایگاه‌داده جدید ساخته شود؟ اطلاعات ذخیره‌نشده فعلی از بین می‌رود.")) {
+        return;
+    }
+
+    if (db) {
+        db.close();
+    }
+
+    db = new SQL.Database();
+    createSchema();
+    refreshAll();
+    setStatus("پایگاه‌داده جدید آماده است.");
+}
+
+document.getElementById("dbFile").addEventListener("change", async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        const buffer = await file.arrayBuffer();
+
+        if (db) {
+            db.close();
+        }
+
+        db = new SQL.Database(new Uint8Array(buffer));
+        db.exec("PRAGMA foreign_keys = ON");
+        saveLocalCopy();
+        refreshAll();
+
+        setStatus("دیتابیس باز شد: " + file.name);
+        alert("دیتابیس با موفقیت باز شد.");
+    } catch (e) {
+        console.error(e);
+        alert("فایل انتخاب‌شده یک دیتابیس SQLite معتبر نیست.");
+    }
+
+    event.target.value = "";
+});
+
+/* -------------------- شروع برنامه -------------------- */
+
+async function boot() {
+    try {
+        SQL = await initSqlJs({
+            locateFile: filename =>
+                "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/" + filename
+        });
+
+        const saved = localStorage.getItem("mohram_plus_database");
+
+        if (saved) {
+            db = new SQL.Database(base64ToBytes(saved));
+            db.exec("PRAGMA foreign_keys = ON");
+            setStatus("دیتابیس ذخیره‌شده محلی باز شد.");
+        } else {
+            db = new SQL.Database();
+            createSchema();
+            setStatus("پایگاه‌داده جدید آماده است.");
+        }
+
+        refreshAll();
+        renderProductMovementReport();
+
+        document.getElementById("invoiceDate").value = today();
+        document.getElementById("standalonePaymentDate").value = today();
+        document.getElementById("checkIssueDate").value = today();
+        document.getElementById("checkDueDate").value = today();
+        document.getElementById("assetDate").value = today();
+
+    } catch (e) {
+        console.error(e);
+        document.getElementById("dbStatus").textContent =
+            "خطا در بارگذاری موتور SQLite. اتصال اینترنت را بررسی کنید.";
+        alert("موتور SQLite بارگذاری نشد. برای اولین اجرا اتصال اینترنت لازم است.");
+    }
+}
+
+document.getElementById("reports").addEventListener("click", function() {
+    renderProductMovementReport();
+});
+
+boot();
+</script>
+
+</body>
+</html>
